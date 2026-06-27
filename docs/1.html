@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 1 - 在本地链跑通第一个合约</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 30px;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+        }
+        pre {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+        .command {
+            margin: 10px 0;
+        }
+        .output {
+            background: #f8f8f8;
+            border-left: 3px solid #42b983;
+            padding: 10px 15px;
+            margin: 10px 0;
+        }
+        .note {
+            background: #fff3cd;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+        }
+        blockquote {
+            border-left: 3px solid #ddd;
+            margin: 15px 0;
+            padding-left: 15px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Day 1 - 在本地链跑通第一个合约</h1>
+
+<p><strong>日期：</strong>2026-06-26<br>
+<strong>目标：</strong>把 Counter 合约部署到本地链上，跑通整个流程</p>
+
+<h2>背景</h2>
+
+<p>学 DeFi 也有一段时间了，光看文档总觉得差点意思。决定自己搭个环境，真正把合约部署到链上跑一遍。查了一圈，Foundry 是目前最流行的开发工具，就从它开始吧。</p>
+
+<p>项目是 fork 的 foundry-boilerplate，里面有个简单的 Counter 合约，功能很朴素：存储一个数字，能增能改。拿来练手刚好。</p>
+
+<!-- 图片: foundry-boilerplate 项目结构 -->
+
+<h2>遇到的问题</h2>
+
+<p>第一次尝试部署，直接报错：</p>
+
+<blockquote>
+non-hexadecimal number found in fromhex() arg at position 1
+</blockquote>
+
+<p>一脸懵。这是什么东西？搜了一下，说是 Foundry 找不到 RPC 配置或者私钥配置有问题。但我连要配什么都不清楚。</p>
+
+<h2>解决过程</h2>
+
+<h3>方案选择</h3>
+
+<p>有两个思路：</p>
+
+<ol>
+    <li>用 Foundry 自带的 <code>anvil</code> 启动本地节点</li>
+    <li>用 VSCode 的 Solidity Wake 插件</li>
+</ol>
+
+<p>问了之后决定先用方案一，毕竟零配置，直接上手。</p>
+
+<h3>第一步：启动本地节点</h3>
+
+<p>在一个终端窗口运行：</p>
+
+<pre><code>anvil</code></pre>
+
+<p>启动后会看到一堆账户信息：</p>
+
+<pre><code>Private Keys
+==================
+(0) 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+(1) 0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
+...
+
+Accounts
+==================
+(0) 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 (10000 ETH)
+...</code></pre>
+
+<p>这里有个小疑问：那个私钥是怎么来的？我怎么知道第一个账户的私钥是什么？</p>
+
+<blockquote>
+这是 Foundry 的默认值，每次启动 anvil 都会生成固定的 10 个测试账户。第一个账户的私钥 <code>0xac0974...f2ff80</code> 是官方文档里记录的，目的是让大家能快速上手，不用自己创建账户。
+</blockquote>
+
+<h3>第二步：部署合约</h3>
+
+<p>一开始用的命令：</p>
+
+<pre><code>forge create src/Counter.sol:Counter --rpc-url http://localhost:8545 --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80</code></pre>
+
+<p>输出了一堆东西，但最后显示：</p>
+
+<div class="output">
+Warning: Dry run enabled, not broadcasting transaction
+</div>
+
+<p>合约根本没部署上去。Dry run 是"干跑"，只模拟不真发。</p>
+
+<p>加上 <code>--broadcast</code> 标志：</p>
+
+<pre><code>forge create src/Counter.sol:Counter --rpc-url http://localhost:8545 --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80 --broadcast</code></pre>
+
+<div class="output">
+Deployer: 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+Deployed to: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+Transaction hash: 0xdb5c0f3279cf4ddf45e2e5dfdd77ff8c3947931fef06732cb1fe6ea95e08be3b
+</div>
+
+<p>这次算是成功了！合约地址是 <code>0x5FbDB2315678afecb367f032d93F642f64180aa3</code>。</p>
+
+<h3>第三步：查看交易详情</h3>
+
+<p>本地链没有区块浏览器，但 Foundry 提供了 <code>cast</code> 命令，类似于调用 API 的感觉。</p>
+
+<p>查看交易：</p>
+
+<pre><code>cast tx 0xdb5c0f3279cf4ddf45e2e5dfdd77ff8c3947931fef06732cb1fe6ea95e08be3b</code></pre>
+
+<p>输出很详细：</p>
+
+<pre><code>blockHash            0xa386d99353205b6b0551a6e7754f9a1feb3178670cea1ac4b51de310c6b50b46
+blockNumber          1
+from                 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+to
+value                0
+input                0x6080604052...（合约字节码）
+...</code></pre>
+
+<p>解释几个字段：</p>
+
+<ul>
+    <li><code>to</code> 为空 - 因为这是部署合约的交易，没有目标地址</li>
+    <li><code>chainId: 31337</code> - 这是 anvil 本地链的 ID，主网是 1</li>
+    <li><code>type: 2</code> - EIP-1559 交易类型</li>
+</ul>
+
+<h3>第四步：和合约交互</h3>
+
+<p>读取当前 number 值（应该是 0）：</p>
+
+<pre><code>cast call 0x5FbDB2315678afecb367f032d93F642f64180aa3 "number()" --rpc-url http://localhost:8545</code></pre>
+
+<p>修改值：</p>
+
+<pre><code>cast send 0x5FbDB2315678afecb367f032d93F642f64180aa3 "setNumber(uint256)" 100 --rpc-url http://localhost:8545 --private-key 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80</code></pre>
+
+<!-- 图片: cast send 命令执行结果 -->
+
+<p>再查询验证：</p>
+
+<pre><code>cast call 0x5FbDB2315678afecb367f032d93F642f64180aa3 "number()" --rpc-url http://localhost:8545</code></pre>
+
+<p>值变成了 100，合约确实跑起来了。</p>
+
+<!-- 图片: 合约状态变化 -->
+
+<h2>关键知识点</h2>
+
+<ul>
+    <li><strong>anvil</strong>：Foundry 自带的本地 EVM 节点，模拟以太坊环境</li>
+    <li><strong>--broadcast</strong>：不加这个 flag 就是 dry run，只模拟不上链</li>
+    <li><strong>cast</strong>：命令行工具，<code>call</code> 是只读调用，<code>send</code> 是写入交易</li>
+    <li><strong>chainId 31337</strong>：本地节点标识，区分于主网(1)、Sepolia(11155111)</li>
+</ul>
+
+<h2>下一步</h2>
+
+<p>明天试试部署到 Sepolia 测试网，需要搞个 RPC 和私钥了。或者先研究一下 Foundry 的测试框架 <code>forge test</code>，感觉那个才是精髓。</p>
+
+<div class="note">
+<strong>待办：</strong>
+<ul>
+    <li>准备 Sepolia 测试网的 RPC（Infura 或 Alchemy）</li>
+    <li>了解 Foundry 测试框架</li>
+    <li>学习如何验证已部署的合约源码</li>
+</ul>
+</div>
+
+<hr>
+<p><em>Day 1 Complete</em></p>
+
+</body>
+</html>

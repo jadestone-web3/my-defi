@@ -1,0 +1,27 @@
+# Compiler files
+cache/
+out/
+
+# Foundry
+broadcast/
+lib/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Test coverage
+coverage/
